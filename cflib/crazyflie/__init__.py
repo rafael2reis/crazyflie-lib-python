@@ -347,6 +347,11 @@ class Crazyflie():
             self._answer_patterns[longest_match].cancel()
             del self._answer_patterns[longest_match]
 
+    def _is_ble_link(self):
+        # Custom links may implement only the packet interface.
+        get_name = getattr(self.link, 'get_name', None)
+        return get_name is not None and get_name() == 'ble'
+
     def send_packet(self, pk, expected_reply=(), resend=False, timeout=0.2):
         """
         Send a packet through the link interface.
@@ -360,7 +365,7 @@ class Crazyflie():
         if not pk.is_data_size_valid():
             raise Exception('Data part of packet is too large')
 
-        if self.link is not None and self.link.get_name() == 'ble':
+        if self._is_ble_link():
             # ATT writes plus null polling can exceed the radio's 200 ms.
             timeout = max(timeout, 0.8)
             from cflib.crtp.blepolicy import bench_allowed

@@ -524,7 +524,7 @@ class Log():
         self._refresh_callback = refresh_done_callback
         self.toc = None
 
-        if self.cf.link and self.cf.link.get_name() == 'ble':
+        if self.cf._is_ble_link():
             # Bench BLE never deletes another client's log blocks globally.
             self.toc = Toc()
             toc_fetcher = TocFetcher(self.cf, LogTocElement, CRTPPort.LOGGING,
